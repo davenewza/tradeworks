@@ -5,9 +5,6 @@
     "$.results[*].customerId": {
       "visible": false
     },
-    "$.results[*].id": {
-      "visible": false
-    },
     "$.results[*].isActive": {
       "visible": false
     }

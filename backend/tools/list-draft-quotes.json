@@ -33,7 +33,6 @@
     },
     "$.results[*].id": {
       "display_order": 23,
-      "visible": false,
       "link": {
         "tool_id": "get-quote",
         "display_order": 0,

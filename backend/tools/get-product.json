@@ -2,57 +2,9 @@
   "id": "get-product",
   "action_name": "getProduct",
   "response": {
-    "$.purchaseOrderLines": {
-      "link": {
-        "tool_id": "list-purchase-order-lines",
-        "data_mapping": [
-          {
-            "key": "$.where.product.id.equals",
-            "path": {
-              "path": "$.id"
-            }
-          }
-        ]
-      }
-    },
-    "$.stockCoverStatus": {
-      "display_name": "Cover status",
-      "display_order": 0,
-      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
-    },
     "$.abcClass": {
       "display_name": "ABC class",
       "display_order": 1,
-      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
-    },
-    "$.stockAvailable": {
-      "display_name": "Stock available",
-      "display_order": 2,
-      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
-    },
-    "$.stockOnWay": {
-      "display_name": "Stock on way",
-      "display_order": 3,
-      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
-    },
-    "$.estimatedMonthlySale": {
-      "display_name": "Est. monthly sales",
-      "display_order": 4,
-      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
-    },
-    "$.currentStockCover": {
-      "display_name": "Current cover",
-      "display_order": 5,
-      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
-    },
-    "$.totalStockCover": {
-      "display_name": "Total cover",
-      "display_order": 6,
-      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
-    },
-    "$.stockSynchronisedAt": {
-      "display_name": "Stock synced",
-      "display_order": 7,
       "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
     },
     "$.averageSalePrice": {
@@ -71,6 +23,16 @@
       "display_order": 3,
       "section_name": "c4e8ab13-3e66-4990-8467-d7eddf6b0539"
     },
+    "$.currentStockCover": {
+      "display_name": "Current cover",
+      "display_order": 5,
+      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
+    },
+    "$.estimatedMonthlySale": {
+      "display_name": "Est. monthly sales",
+      "display_order": 4,
+      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
+    },
     "$.heightInCm": {
       "display_order": 8,
       "visible": false,
@@ -78,6 +40,10 @@
     },
     "$.image": {
       "display_order": 5,
+      "section_name": "c4e8ab13-3e66-4990-8467-d7eddf6b0539"
+    },
+    "$.isActive": {
+      "display_order": 4,
       "section_name": "c4e8ab13-3e66-4990-8467-d7eddf6b0539"
     },
     "$.lengthInCm": {
@@ -92,6 +58,28 @@
     "$.sku": {
       "section_name": "c4e8ab13-3e66-4990-8467-d7eddf6b0539"
     },
+    "$.stockAvailable": {
+      "display_order": 2,
+      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
+    },
+    "$.stockCoverStatus": {
+      "display_name": "Cover status",
+      "display_order": 0,
+      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
+    },
+    "$.stockOnWay": {
+      "display_order": 3,
+      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
+    },
+    "$.stockSynchronisedAt": {
+      "display_name": "Stock synced",
+      "display_order": 7,
+      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
+    },
+    "$.supplierId": {
+      "display_order": 0,
+      "section_name": "a1b2c3d4-0000-4000-8000-supplierxxxx"
+    },
     "$.synchronisedAt": {
       "section_name": "b654f55a-86fa-45b1-9499-fef707a5d042"
     },
@@ -105,6 +93,11 @@
           "locale": "en-GB"
         }
       }
+    },
+    "$.totalStockCover": {
+      "display_name": "Total cover",
+      "display_order": 6,
+      "section_name": "a1b2c3d4-0000-4000-8000-stockcoverxx"
     },
     "$.totalSupplierBills": {
       "display_name": "Supplier bills",
@@ -168,24 +161,14 @@
       }
     },
     "$.widthInCm": {
-      "display_order": 6,
       "visible": false,
       "section_name": "b654f55a-86fa-45b1-9499-fef707a5d042"
-    },
-    "$.isActive": {
-      "display_order": 4,
-      "section_name": "c4e8ab13-3e66-4990-8467-d7eddf6b0539"
-    },
-    "$.supplierId": {
-      "display_name": "Supplier",
-      "display_order": 0,
-      "section_name": "a1b2c3d4-0000-4000-8000-supplierxxxx"
     }
   },
   "sections": [
     {
       "name": "a1b2c3d4-0000-4000-8000-stockcoverxx",
-      "title": "Stock & cover",
+      "title": "Stock \u0026 cover",
       "display_order": 2,
       "visible": true
     },
@@ -229,13 +212,11 @@
     {
       "tool_id": "update-product-supplier",
       "title": "Set supplier",
-      "as_dialog": true,
       "display_order": 1
     },
     {
       "tool_id": "update-product-dimensions",
-      "title": "Update dimensions",
-      "display_order": 2
+      "title": "Update dimensions"
     },
     {
       "tool_id": "print-channel-barcodes",
@@ -286,9 +267,6 @@
           "action_link": {
             "tool_id": "list-product-channel-codes",
             "title": "Channel codes"
-          },
-          "response_overrides": {
-            "$.results[*].productId": false
           }
         }
       ]
@@ -302,15 +280,14 @@
           "action_link": {
             "tool_id": "list-product-prices-for-product"
           },
-          "response_overrides": {
-            "$.results[*].productId": false,
-            "$.results[*].unitCost": false,
-            "$.results[*].unitFreightIn": false,
-            "$.results[*].channelFees": false,
-            "$.results[*].adSpend": false,
-            "$.results[*].totalCosts": false,
-            "$.results[*].grossProfit": false
-          }
+          "hidden_fields": [
+            "$.results[*].adSpend",
+            "$.results[*].channelFees",
+            "$.results[*].grossProfit",
+            "$.results[*].totalCosts",
+            "$.results[*].unitCost",
+            "$.results[*].unitFreightIn"
+          ]
         }
       ]
     },
@@ -322,9 +299,6 @@
           "action_link": {
             "tool_id": "list-product-channel-fees",
             "title": "Assigned fees"
-          },
-          "response_overrides": {
-            "$.results[*].productId": false
           }
         },
         {
@@ -338,18 +312,16 @@
     },
     {
       "id": "supplierPrices",
-      "title": "Supplier prices",
       "tools": [
         {
           "action_link": {
             "tool_id": "list-supplier-price-list-items"
           },
-          "response_overrides": {
-            "$.results[*].productId": false,
-            "$.results[*].productName": false,
-            "$.results[*].sku": false,
-            "$.results[*].name": false
-          }
+          "hidden_fields": [
+            "$.results[*].name",
+            "$.results[*].productName",
+            "$.results[*].sku"
+          ]
         }
       ]
     },
@@ -361,14 +333,13 @@
           "action_link": {
             "tool_id": "list-supplier-bill-lines"
           },
-          "response_overrides": {
-            "$.results[*].productId": false,
-            "$.results[*].productName": false,
-            "$.results[*].sku": false,
-            "$.results[*].name": false,
-            "$.results[*].accountName": false,
-            "$.results[*].isLandedCost": false
-          }
+          "hidden_fields": [
+            "$.results[*].accountName",
+            "$.results[*].isLandedCost",
+            "$.results[*].name",
+            "$.results[*].productName",
+            "$.results[*].sku"
+          ]
         }
       ]
     },
@@ -380,12 +351,11 @@
           "action_link": {
             "tool_id": "list-purchase-order-lines"
           },
-          "response_overrides": {
-            "$.results[*].productId": false,
-            "$.results[*].productName": false,
-            "$.results[*].sku": false,
-            "$.results[*].name": false
-          }
+          "hidden_fields": [
+            "$.results[*].name",
+            "$.results[*].productName",
+            "$.results[*].sku"
+          ]
         }
       ]
     },

@@ -2,19 +2,11 @@
   "id": "list-products-without-supplier",
   "action_name": "listProductsWithoutSupplier",
   "name": "Products without a supplier",
-  "title": "Products without a supplier",
   "icon": "emoji:❓",
-  "help_text": "Active products with no supplier yet. They have no lead time, so their stock cover goes ungraded and purchase planning leaves them out. Open one and use Set supplier & price.",
+  "title": "Products without a supplier",
+  "help_text": "Active products with no supplier yet. They have no lead time, so their stock cover goes ungraded and purchase planning leaves them out. Open one and use Set supplier \u0026 price.",
   "response": {
-    "$.results[*].sku": {
-      "display_name": "SKU",
-      "display_order": 0
-    },
-    "$.results[*].name": {
-      "display_order": 1
-    },
     "$.results[*].brandId": {
-      "display_name": "Brand",
       "display_order": 2
     },
     "$.results[*].id": {
@@ -31,19 +23,25 @@
           }
         ]
       }
+    },
+    "$.results[*].name": {
+      "display_order": 1
+    },
+    "$.results[*].sku": {
+      "display_name": "SKU",
+      "display_order": 0
+    }
+  },
+  "pagination": {
+    "page_size": {
+      "default_value": 100
     }
   },
   "entry_activity_actions": [
     {
       "tool_id": "update-product-supplier",
-      "title": "Set supplier & price",
-      "as_dialog": true,
+      "title": "Set supplier \u0026 price",
       "display_order": 0
     }
-  ],
-  "pagination": {
-    "page_size": {
-      "default_value": 100
-    }
-  }
+  ]
 }

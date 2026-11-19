@@ -20,20 +20,5 @@
       ],
       "skip_confirmation": true
     }
-  ],
-  "embedded_tools": [
-    {
-      "id": "fees",
-      "tools": [
-        {
-          "action_link": {
-            "tool_id": "list-channel-fees"
-          },
-          "response_overrides": {
-            "$.results[*].channelId": false
-          }
-        }
-      ]
-    }
   ]
 }

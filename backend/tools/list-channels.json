@@ -28,8 +28,10 @@
   "display_layout": {
     "config": {
       "gallery_config": {
-        "title": {
-          "template": "{{$.results[*].name}}"
+        "card": {
+          "title": {
+            "template": "{{$.results[*].name}}"
+          }
         }
       },
       "type": 5

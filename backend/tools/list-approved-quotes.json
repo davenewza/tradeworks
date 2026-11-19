@@ -21,7 +21,6 @@
       "visible": false
     },
     "$.results[*].id": {
-      "visible": false,
       "link": {
         "tool_id": "get-quote",
         "display_order": 0,

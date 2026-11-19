@@ -2,39 +2,14 @@
   "id": "list-suppliers",
   "action_name": "listSuppliers",
   "name": "Suppliers",
-  "title": "Suppliers",
   "icon": "emoji:🚢",
   "help_text": "Who we buy stock from — vendors in Zoho Books, brought across with Import suppliers from Zoho. A supplier's lead time grades the stock cover of every product bought from it, and its purchase plans price from the price lists linked to it under Supplier price lists.",
   "response": {
-    "$.results[*].name": {
-      "display_order": 0
-    },
-    "$.results[*].currency": {
-      "display_order": 1
-    },
-    "$.results[*].leadTimeInDays": {
-      "display_order": 2
-    },
-    "$.results[*].totalProducts": {
-      "display_name": "Active products",
-      "display_order": 3
-    },
-    "$.results[*].totalPriceLists": {
-      "display_name": "Price lists",
-      "display_order": 4
-    },
-    "$.results[*].notes": {
-      "visible": false
-    },
-    "$.results[*].zohoVendorId": {
-      "display_name": "Zoho vendor ID",
-      "visible": false
-    },
     "$.results[*].createdAt": {
       "visible": false
     },
-    "$.results[*].updatedAt": {
-      "visible": false
+    "$.results[*].currency": {
+      "display_order": 1
     },
     "$.results[*].id": {
       "display_order": 10,
@@ -50,6 +25,27 @@
           }
         ]
       }
+    },
+    "$.results[*].leadTimeInDays": {
+      "display_order": 2
+    },
+    "$.results[*].notes": {
+      "visible": false
+    },
+    "$.results[*].totalPriceLists": {
+      "display_name": "Price lists",
+      "display_order": 4
+    },
+    "$.results[*].totalProducts": {
+      "display_name": "Active products",
+      "display_order": 3
+    },
+    "$.results[*].updatedAt": {
+      "visible": false
+    },
+    "$.results[*].zohoVendorId": {
+      "display_name": "Zoho vendor ID",
+      "visible": false
     }
   },
   "entry_activity_actions": [

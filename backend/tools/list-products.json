@@ -3,28 +3,41 @@
   "action_name": "listProducts",
   "icon": "emoji:🤖",
   "inputs": {
-    "$.where.sku": {
-      "display_name": "SKU"
-    },
     "$.where.abcClass": {
       "display_name": "ABC class"
+    },
+    "$.where.sku": {
+      "display_name": "SKU"
     }
   },
   "response": {
-    "$.results[*].sku": {
-      "display_order": 1,
-      "display_name": "SKU"
+    "$.results[*].abcClass": {
+      "display_name": "ABC class",
+      "display_order": 4
     },
-    "$.results[*].name": {
-      "display_order": 2
+    "$.results[*].averageSalePrice": {
+      "visible": false
+    },
+    "$.results[*].billLines": {
+      "visible": false
     },
     "$.results[*].brandId": {
-      "display_order": 3,
-      "display_name": "Brand"
+      "display_order": 3
     },
-    "$.results[*].supplierId": {
-      "display_order": 7,
-      "display_name": "Supplier"
+    "$.results[*].channelFees": {
+      "visible": false
+    },
+    "$.results[*].createdAt": {
+      "visible": false
+    },
+    "$.results[*].currentStockCover": {
+      "visible": false
+    },
+    "$.results[*].estimatedMonthlySale": {
+      "visible": false
+    },
+    "$.results[*].heightInCm": {
+      "visible": false
     },
     "$.results[*].id": {
       "display_order": 12,
@@ -44,28 +57,44 @@
     "$.results[*].image": {
       "display_order": 0
     },
+    "$.results[*].isActive": {
+      "visible": false
+    },
     "$.results[*].lengthInCm": {
       "visible": false
     },
-    "$.results[*].widthInCm": {
+    "$.results[*].name": {
+      "display_order": 2
+    },
+    "$.results[*].prices": {
       "visible": false
     },
-    "$.results[*].heightInCm": {
+    "$.results[*].sales": {
       "visible": false
     },
-    "$.results[*].weightInGrams": {
+    "$.results[*].sku": {
+      "display_name": "SKU",
+      "display_order": 1
+    },
+    "$.results[*].stockAvailable": {
       "visible": false
     },
-    "$.results[*].volumeInLitres": {
+    "$.results[*].stockOnWay": {
       "visible": false
     },
-    "$.results[*].weightedUnitCost": {
+    "$.results[*].stockSynchronisedAt": {
       "visible": false
     },
-    "$.results[*].weightedFreightIn": {
+    "$.results[*].supplierId": {
+      "display_order": 7
+    },
+    "$.results[*].synchronisedAt": {
       "visible": false
     },
-    "$.results[*].weightedLandedCost": {
+    "$.results[*].totalSalesValue": {
+      "visible": false
+    },
+    "$.results[*].totalStockCover": {
       "visible": false
     },
     "$.results[*].totalSupplierBills": {
@@ -77,59 +106,28 @@
     "$.results[*].totalUnitsSold": {
       "visible": false
     },
-    "$.results[*].totalSalesValue": {
-      "visible": false
-    },
-    "$.results[*].averageSalePrice": {
-      "visible": false
-    },
-    "$.results[*].abcClass": {
-      "display_name": "ABC class",
-      "display_order": 4
-    },
-    "$.results[*].stockAvailable": {
-      "visible": false
-    },
-    "$.results[*].stockOnWay": {
-      "visible": false
-    },
-    "$.results[*].estimatedMonthlySale": {
-      "visible": false
-    },
-    "$.results[*].currentStockCover": {
-      "visible": false
-    },
-    "$.results[*].totalStockCover": {
-      "visible": false
-    },
-    "$.results[*].stockSynchronisedAt": {
-      "visible": false
-    },
-    "$.results[*].synchronisedAt": {
+    "$.results[*].updatedAt": {
       "visible": false
     },
     "$.results[*].views": {
       "visible": false
     },
-    "$.results[*].sales": {
+    "$.results[*].volumeInLitres": {
       "visible": false
     },
-    "$.results[*].channelFees": {
+    "$.results[*].weightInGrams": {
       "visible": false
     },
-    "$.results[*].billLines": {
+    "$.results[*].weightedFreightIn": {
       "visible": false
     },
-    "$.results[*].prices": {
+    "$.results[*].weightedLandedCost": {
       "visible": false
     },
-    "$.results[*].createdAt": {
+    "$.results[*].weightedUnitCost": {
       "visible": false
     },
-    "$.results[*].updatedAt": {
-      "visible": false
-    },
-    "$.results[*].isActive": {
+    "$.results[*].widthInCm": {
       "visible": false
     }
   },
@@ -138,14 +136,6 @@
       "tool_id": "get-product",
       "title": "View product",
       "display_order": 0
-    },
-    {
-      "tool_id": "update-product",
-      "display_order": 2
-    },
-    {
-      "tool_id": "update-product-dimensions",
-      "display_order": 3
     }
   ]
 }

@@ -18,7 +18,6 @@
       "display_order": 12
     },
     "$.results[*].id": {
-      "visible": false,
       "link": {
         "tool_id": "get-equipment-box",
         "display_order": 0,

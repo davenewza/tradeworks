@@ -7,7 +7,8 @@
     "$.values.assignee.id": {
       "lookup_action": {
         "tool_id": "list-warehouse-users",
-        "as_dialog": true
+        "as_dialog": true,
+        "display_order": 0
       }
     }
   }

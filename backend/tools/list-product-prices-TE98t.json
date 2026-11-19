@@ -2,7 +2,6 @@
   "id": "list-product-prices-TE98t",
   "action_name": "listProductPrices",
   "name": "Product prices (full view)",
-  "icon": "tag",
   "inputs": {
     "$.where.priceList": {
       "visible": false
@@ -22,7 +21,6 @@
   },
   "response": {
     "$.results[*].adSpend": {
-      "display_name": "Ad spend",
       "display_order": 20,
       "format": {
         "number_config": {
@@ -159,7 +157,6 @@
       "visible": false
     },
     "$.results[*].totalCosts": {
-      "display_name": "Total costs",
       "display_order": 21,
       "format": {
         "number_config": {

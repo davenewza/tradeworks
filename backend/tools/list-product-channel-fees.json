@@ -20,7 +20,6 @@
     },
     "$.results[*].feeName": {
       "display_name": "Category",
-      "display_order": 3,
       "link": {
         "tool_id": "get-channel-fee",
         "display_order": 0,

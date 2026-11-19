@@ -8,9 +8,6 @@
     "$.results[*].customerId": {
       "visible": false
     },
-    "$.results[*].id": {
-      "visible": false
-    },
     "$.results[*].updatedAt": {
       "visible": false
     }

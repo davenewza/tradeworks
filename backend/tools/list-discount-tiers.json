@@ -24,16 +24,7 @@
   "entry_activity_actions": [
     {
       "tool_id": "delete-discount-tier",
-      "as_dialog": true,
-      "display_order": 2,
-      "data_mapping": [
-        {
-          "key": "$.id",
-          "path": {
-            "path": "$.results[*].id"
-          }
-        }
-      ]
+      "display_order": 2
     }
   ]
 }

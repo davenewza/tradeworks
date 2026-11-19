@@ -7,7 +7,6 @@
     {
       "id": "my-backlog",
       "label": "Mine in backlog",
-      "display_order": 0,
       "aggregate": {
         "action_name": "countMyTeamTasks",
         "measure": "tasks",
@@ -18,12 +17,12 @@
             }
           }
         }
-      }
+      },
+      "display_order": 0
     },
     {
       "id": "my-in-progress",
       "label": "Mine in progress",
-      "display_order": 1,
       "aggregate": {
         "action_name": "countMyTeamTasks",
         "measure": "tasks",
@@ -34,12 +33,12 @@
             }
           }
         }
-      }
+      },
+      "display_order": 1
     },
     {
       "id": "my-waiting",
       "label": "Mine waiting",
-      "display_order": 2,
       "aggregate": {
         "action_name": "countMyTeamTasks",
         "measure": "tasks",
@@ -50,16 +49,17 @@
             }
           }
         }
-      }
+      },
+      "display_order": 2
     },
     {
       "id": "my-overdue",
       "label": "Mine overdue",
-      "display_order": 3,
       "aggregate": {
         "action_name": "countMyOverdueTeamTasks",
         "measure": "tasks"
-      }
+      },
+      "display_order": 3
     }
   ],
   "tabs": [
@@ -81,9 +81,9 @@
     {
       "id": "backlog",
       "title": "Backlog",
-      "tool_id": "list-team-tasks",
       "display_order": 3,
-      "inputs": {
+      "tool_id": "list-team-tasks",
+      "default_inputs": {
         "where": {
           "status": {
             "equals": "Backlog"
@@ -94,9 +94,9 @@
     {
       "id": "in-progress",
       "title": "In progress",
-      "tool_id": "list-team-tasks",
       "display_order": 4,
-      "inputs": {
+      "tool_id": "list-team-tasks",
+      "default_inputs": {
         "where": {
           "status": {
             "equals": "InProgress"
@@ -107,9 +107,9 @@
     {
       "id": "waiting",
       "title": "Waiting",
-      "tool_id": "list-team-tasks",
       "display_order": 5,
-      "inputs": {
+      "tool_id": "list-team-tasks",
+      "default_inputs": {
         "where": {
           "status": {
             "equals": "Waiting"
@@ -120,9 +120,9 @@
     {
       "id": "done",
       "title": "Done",
-      "tool_id": "list-team-tasks",
       "display_order": 6,
-      "inputs": {
+      "tool_id": "list-team-tasks",
+      "default_inputs": {
         "where": {
           "status": {
             "equals": "Done"

@@ -58,7 +58,9 @@
   },
   "display_layout": {
     "config": {
-      "inbox_config": {}
+      "inbox_config": {
+        "card": {}
+      }
     }
   }
 }

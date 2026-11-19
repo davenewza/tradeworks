@@ -5,19 +5,38 @@
   "icon": "emoji:🏷️",
   "help_text": "One row per channel we print unit labels for. The symbology decides what the code may be: EAN-13 takes 13 digits (Takealot prints the product's GTIN); Code 128 takes any printable text (Amazon prints the FNSKU). Open a spec to set what the label carries and in what order — the barcode, the product name, and any fixed text such as Takealot's \"MP\" or the item condition Amazon requires.",
   "response": {
-    "$.results[*].channelId": { "display_name": "Channel", "display_order": 1 },
-    "$.results[*].symbology": { "display_name": "Symbology", "display_order": 2 },
-    "$.results[*].defaultStock": { "display_name": "Label stock", "display_order": 3 },
-    "$.results[*].isEnabled": { "display_name": "Enabled", "display_order": 4 },
-    "$.results[*].createdAt": { "visible": false },
-    "$.results[*].updatedAt": { "visible": false },
+    "$.results[*].channelId": {
+      "display_order": 1
+    },
+    "$.results[*].createdAt": {
+      "visible": false
+    },
+    "$.results[*].defaultStock": {
+      "display_name": "Label stock"
+    },
     "$.results[*].id": {
       "display_order": 10,
       "link": {
         "tool_id": "get-channel-label-spec",
         "display_order": 0,
-        "data_mapping": [{ "key": "$.id", "path": { "path": "$.results[*].id" } }]
+        "data_mapping": [
+          {
+            "key": "$.id",
+            "path": {
+              "path": "$.results[*].id"
+            }
+          }
+        ]
       }
+    },
+    "$.results[*].isEnabled": {
+      "display_name": "Enabled"
+    },
+    "$.results[*].symbology": {
+      "display_order": 2
+    },
+    "$.results[*].updatedAt": {
+      "visible": false
     }
   }
 }

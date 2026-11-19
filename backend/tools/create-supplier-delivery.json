@@ -6,21 +6,15 @@
   "title": "Track a new supplier delivery",
   "help_text": "Air courier: pick the carrier and enter the tracking number. Sea freight: enter the vessel name as the forwarder gave it.",
   "inputs": {
-    "$.mode": {
-      "display_name": "Mode",
-      "display_order": 1
-    },
     "$.carrier": {
       "display_name": "Carrier (air courier)",
       "display_order": 2
     },
-    "$.trackingNumber": {
-      "display_name": "Tracking number (air courier)",
-      "display_order": 3
+    "$.mode": {
+      "display_order": 1
     },
-    "$.vesselName": {
-      "display_name": "Vessel name (sea freight)",
-      "display_order": 4
+    "$.notes": {
+      "display_order": 7
     },
     "$.reference": {
       "display_name": "Our reference",
@@ -30,9 +24,13 @@
       "display_name": "Supplier",
       "display_order": 6
     },
-    "$.notes": {
-      "display_name": "Notes",
-      "display_order": 7
+    "$.trackingNumber": {
+      "display_name": "Tracking number (air courier)",
+      "display_order": 3
+    },
+    "$.vesselName": {
+      "display_name": "Vessel name (sea freight)",
+      "display_order": 4
     }
   },
   "response": {
