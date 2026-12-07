@@ -292,12 +292,17 @@ export async function pruneCumulativeSales(today: Date): Promise<number> {
     const first = formatDay(months[0]) as unknown as Date;
     const last = formatDay(months[months.length - 1]) as unknown as Date;
 
-    const result = await useDatabase()
+    // Counted from returned rows, not a DeleteResult: Keel's audit plugin adds a
+    // RETURNING clause whenever the request carries an identity, device or
+    // trace (every flow run does), and Kysely then hands back rows instead —
+    // none at all when nothing is pruned.
+    const deleted = await useDatabase()
         .deleteFrom('cumulative_sales')
         .where((eb) => eb.or([eb('monthStart', '<', first), eb('monthStart', '>', last)]))
-        .executeTakeFirst();
+        .returning('id')
+        .execute();
 
-    return Number(result.numDeletedRows);
+    return deleted.length;
 }
 
 // The months (UTC month starts) a set of calendar days ('YYYY-MM-DD') fall in,
