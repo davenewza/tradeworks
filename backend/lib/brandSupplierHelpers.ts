@@ -203,12 +203,16 @@ export async function applyAssignments(plan: AssignmentPlan, now: Date): Promise
     let changed = 0;
     for (const [supplierId, productIds] of Object.entries(plan.bySupplier)) {
         if (productIds.length === 0) continue;
-        const result = await useDatabase()
+        // Counted from returned rows, not an UpdateResult: Keel's audit plugin
+        // adds a RETURNING clause whenever the request carries an identity,
+        // device or trace, and Kysely then hands back rows instead.
+        const updated = await useDatabase()
             .updateTable('product')
             .set({ supplierId, updatedAt: now })
             .where('id', 'in', productIds)
-            .executeTakeFirst();
-        changed += Number(result.numUpdatedRows ?? 0);
+            .returning('id')
+            .execute();
+        changed += updated.length;
     }
     return changed;
 }
