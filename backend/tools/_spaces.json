@@ -227,6 +227,16 @@
           "display_order": 3
         },
         "hidden": false
+      },
+      {
+        "id": "action-rebuild-stock-levels",
+        "link": {
+          "tool_id": "rebuild-stock-levels",
+          "title": "Rebuild stock levels",
+          "description": "Redraw the Stock levels dashboard from the stock, sales and orders already here — no Zoho calls; it also runs nightly",
+          "display_order": 4
+        },
+        "hidden": false
       }
     ],
     "groups": [
