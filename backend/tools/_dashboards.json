@@ -38,5 +38,13 @@
     "filters": "[{\"id\":\"f_pricecompbrand\",\"name\":\"Brand\",\"type\":\"text\",\"member\":\"brand.name\",\"defaultOperator\":\"equals\"},{\"id\":\"f_pricecomplist\",\"name\":\"Price list\",\"type\":\"text\",\"member\":\"price_list.name\",\"defaultOperator\":\"equals\"}]",
     "createdAt": "2026-10-03T09:00:00.000000Z",
     "updatedAt": "2026-10-03T09:00:00.000000Z"
+  },
+  {
+    "id": "dashboard_3M8sWb3vStkLvWk4TgCf9Rl6Ze2",
+    "name": "Stock levels",
+    "items": "[{\"id\":\"item-1796893200000-stocklevelunits\",\"chartId\":\"chart_3M8sUn1tStkLvWk2ReAd7Pj4Xc0\",\"layout\":{\"i\":\"item-1796893200000-stocklevelunits\",\"x\":0,\"y\":0,\"w\":24,\"h\":11,\"minW\":4,\"minH\":3}},{\"id\":\"item-1796893200000-stocklevelvalue\",\"chartId\":\"chart_3M8sVa2uStkLvWk3SfBe8Qk5Yd1\",\"layout\":{\"i\":\"item-1796893200000-stocklevelvalue\",\"x\":0,\"y\":11,\"w\":24,\"h\":11,\"minW\":4,\"minH\":3}}]",
+    "filters": "[{\"id\":\"f_stocklevelbrand\",\"name\":\"Brand\",\"type\":\"text\",\"member\":\"brand.name\",\"defaultOperator\":\"equals\"},{\"id\":\"f_stocklevelsupplier\",\"name\":\"Supplier\",\"type\":\"text\",\"member\":\"supplier.name\",\"defaultOperator\":\"equals\"},{\"id\":\"f_stocklevelclass\",\"name\":\"ABC class\",\"type\":\"text\",\"member\":\"product.abc_class\",\"defaultOperator\":\"equals\"},{\"id\":\"f_stocklevelsku\",\"name\":\"SKU\",\"type\":\"text\",\"member\":\"product.sku\",\"defaultOperator\":\"equals\"}]",
+    "createdAt": "2026-12-10T09:00:00.000000Z",
+    "updatedAt": "2026-12-10T09:00:00.000000Z"
   }
 ]

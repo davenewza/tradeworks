@@ -1,0 +1,106 @@
+// Whether a stock level is something that happened or something expected.
+enum StockLevelKind {
+    Actual
+    Projected
+}
+
+// Stock level over time: one row per product per week, behind the Stock levels
+// dashboard's charts.
+//
+// This is materialised rather than reported live because Keel's reporting
+// layer can't build it from stock movements. Cube's `runningTotal` only sums
+// the rows inside the chart's date range, so a line whose window starts after
+// a product's first movement starts from zero rather than from the stock it
+// was carrying; and pivoted by a dimension it restarts each series from zero,
+// so a projection can't carry on from the actual level. Storing the level
+// itself leaves the chart a plain SUM, which no date window can break.
+//
+// One row per week, keyed on the week's Monday (UTC), and the charts MUST plot
+// at week granularity: a coarser one adds several weeks of stock together.
+//
+// Actual rows hold the stock at the end of their week:
+//   - The week in progress holds the latest reading of Product.stockAvailable,
+//     rewritten nightly until the week closes. A row written this way is a
+//     real reading (isEstimated false) and is kept as it stands from then on.
+//   - A week with no reading is estimated (isEstimated true) by walking back
+//     from the reading after it: add back that later week's sales and take off
+//     its supplier-bill receipts. This is how the year before the first run is
+//     filled in, and how a week the sync missed is patched. It is approximate
+//     — returns, write-offs and stock takes aren't in our data — so it drifts
+//     the further it runs from a real reading.
+//
+// Projected rows run from the week in progress forward. The first repeats
+// today's stock, so the projected line starts where the actual one ends; each
+// week after that takes off the product's estimated sales (never below zero:
+// a product can't sell stock it hasn't got) and adds the purchase order units
+// expected that week.
+//
+// Because the week in progress carries both an Actual and a Projected row, a
+// chart must always split (or filter) by kind. Summing across both counts
+// this week's stock twice.
+//
+// Rows are DENSE: every product in the table has a row for every week of the
+// window. A sum across a brand at a given week is only right if each of its
+// products has a value there — the same reason CumulativeSales is dense.
+//
+// value is units at the product's CURRENT weighted landed cost, on every row,
+// so the line always ends on the Stock cover dashboard's "Stock value on
+// hand". Like that figure it leaves out negative stock, which holds no
+// capital. Past weeks are therefore restated when a cost changes: the value
+// line shows what that stock would be worth now, not what was paid then.
+//
+// Holds only the window: STOCK_LEVEL_WEEKS_BACK weeks of history and
+// STOCK_LEVEL_WEEKS_FORWARD of projection (lib/stockLevelHelpers). The charts
+// plot every week in the table, so the table is what limits them.
+//
+// Rebuilt whole by ScheduledSyncStock each night, straight after it refreshes
+// stock, estimates and purchase orders, and on demand by RebuildStockLevels.
+// Dashboard filters reach it through product (brand, supplier, ABC class),
+// all many-to-one, so filtering never multiplies rows. See docs/stock-levels.md.
+model StockLevel {
+    fields {
+        product Product
+        kind StockLevelKind
+        // The Monday (UTC) of this row's week. The charts' x-axis.
+        weekStart Date
+        // weekStart as 'YYYY-MM-DD'. The row's key alongside product and kind,
+        // because @unique rejects Date fields.
+        weekKey Text
+        // Whole units in stock at the end of the week. Can be negative on an
+        // Actual row, as Product.stockAvailable can.
+        units Number
+        // units × the product's current weighted landed cost, in rand; 0 when
+        // units is negative or the product has no landed cost yet.
+        value Decimal
+        // An Actual row worked out from sales and receipts rather than read
+        // from Zoho. Always false on a Projected row.
+        isEstimated Boolean @default(false)
+        // When this row was last derived. Not `synchronisedAt`, which in this
+        // codebase means "last pulled from Zoho".
+        rebuiltAt Timestamp
+    }
+
+    actions {
+        get getStockLevel(id)
+        list listStockLevels(product.id?, kind?, weekStart?) {
+            @orderBy(weekStart: asc)
+        }
+    }
+
+    @unique([product, weekKey, kind])
+
+    @permission(
+        roles: [Operator],
+        actions: [get, list]
+    )
+}
+
+// Manual run of the stock-level rebuild that ScheduledSyncStock does nightly,
+// for when it can't wait: after a cost or lead-time correction, say, or to
+// fill the table on first deploy. Pure local SQL over products, sales, bills
+// and purchase orders — no Zoho calls, so it costs nothing against the shared
+// daily quota. It reads stock and orders as last synced; it doesn't refresh
+// them.
+flow RebuildStockLevels {
+    @permission(roles: [Operator])
+}

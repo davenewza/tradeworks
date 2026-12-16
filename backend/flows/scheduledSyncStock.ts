@@ -2,6 +2,7 @@ import { ScheduledSyncStock, models } from '@teamkeel/sdk';
 import { getZohoInventoryToken, zohoInventoryGet } from '../lib/zohoInventoryApi';
 import { PurchaseOrderSyncStep, syncStockAndOrders } from '../lib/zohoPurchaseOrderHelpers';
 import { COVER_WINDOW_DAYS, loadSaleAggregates, estimatedMonthlySale, computeStockCover, classifyAbc } from '../lib/stockCoverHelpers';
+import { rebuildStockLevels } from '../lib/stockLevelHelpers';
 
 const LOAD_CHUNK = 200;
 const LONG_STEP_TIMEOUT = 10 * 60 * 1000;
@@ -22,6 +23,8 @@ type ProductRow = Awaited<ReturnType<typeof models.product.findMany>>[number];
 //   - abcClass: Pareto cut over every product's monthly revenue run-rate
 //     (window revenue ÷ months active, so a recently launched product is
 //     graded on its rate, not penalised for missing most of the window).
+//   - stock levels: the weekly series behind the Stock levels dashboard,
+//     rebuilt last so it reads the stock, estimates and orders written above.
 // Cover isn't a @computed field — the engine can't round — so the job derives and
 // stores all of these together.
 // A Zoho rate-limit degrades to a clean pause: stock keeps its last-known
@@ -112,6 +115,12 @@ export default ScheduledSyncStock({}, async (ctx) => {
         return { zohoItems: stockBySku.size, productsTouched: products.size, stockUpdated, estimatesUpdated, abcCounts };
     });
 
+    // Last, and in its own step: it reads what the step above committed. On a
+    // rate-limited run it still rebuilds, from the last-known stock.
+    const levels = await ctx.step('rebuild-stock-levels', { timeout: LONG_STEP_TIMEOUT }, async () => {
+        return await rebuildStockLevels(now, now);
+    });
+
     const rateLimited = fetched.rateLimited;
     const unmatched = orders?.unmatchedSkus ?? [];
     const unmatchedShown =
@@ -138,6 +147,10 @@ export default ScheduledSyncStock({}, async (ctx) => {
                     {
                         key: 'ABC classes (A · B · C)',
                         value: `${summary.abcCounts.A} · ${summary.abcCounts.B} · ${summary.abcCounts.C}`,
+                    },
+                    {
+                        key: 'Stock level weeks (read · estimated · projected)',
+                        value: `${levels.readings} · ${levels.estimated} · ${levels.projected}`,
                     },
                 ],
             }),
