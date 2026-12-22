@@ -1,6 +1,7 @@
 import { SyncProfitAndLoss, FlowConfig } from '@teamkeel/sdk';
 import {
     PROFIT_AND_LOSS_FIRST_MONTH,
+    ProfitAndLossStep,
     profitAndLossSummaryRows,
     runProfitAndLossSync,
 } from '../lib/profitAndLossHelpers';
@@ -32,9 +33,8 @@ export default SyncProfitAndLoss(config, async (ctx) => {
         actions: [{ label: 'Start synchronisation', value: 'start', mode: 'primary' }],
     });
 
-    const summary = await ctx.step('sync-profit-and-loss', async () => {
-        return await runProfitAndLossSync(ctx, new Date());
-    });
+    const step: ProfitAndLossStep = (name, options, fn) => ctx.step(name, options, fn as never) as never;
+    const summary = await runProfitAndLossSync(step, ctx, new Date());
 
     return ctx.complete({
         stage: 'complete',

@@ -2,10 +2,13 @@ import { models, resetDatabase } from '@teamkeel/testing';
 import { beforeEach, describe, expect, test } from 'vitest';
 import {
     PROFIT_AND_LOSS_FIRST_MONTH,
+    ProfitAndLossStep,
+    chunkByYear,
     parseAmount,
     parseProfitAndLoss,
     reportMonths,
     syncProfitAndLoss,
+    syncProfitAndLossByYear,
 } from './profitAndLossHelpers';
 import { ZohoApiError, ZohoGet } from './zohoInventoryApi';
 
@@ -226,5 +229,113 @@ describe('syncProfitAndLoss', () => {
     test('fails on any other Zoho error', async () => {
         const denied = new ZohoApiError('/reports/profitandloss', 401, '{"code":57,"message":"not authorized"}');
         await expect(syncProfitAndLoss(fakeGet({ '2026-10-01': denied }).get, months, NOW)).rejects.toThrow(/401/);
+    });
+});
+
+describe('chunkByYear', () => {
+    test('splits a run into calendar years of at most 12 months', () => {
+        const chunks = chunkByYear(reportMonths('2021-01', utc('2023-03-15')));
+        expect(chunks.map((c) => c.map((m) => m.monthKey).join(','))).toEqual([
+            expect.stringMatching(/^2021-01,.*,2021-12$/),
+            expect.stringMatching(/^2022-01,.*,2022-12$/),
+            '2023-01,2023-02,2023-03',
+        ]);
+        expect(chunks.every((c) => c.length <= 12)).toBe(true);
+    });
+});
+
+describe('syncProfitAndLossByYear', () => {
+    beforeEach(resetDatabase);
+
+    const NOW = new Date('2026-12-22T06:00:00.000Z');
+
+    // Runs each step straight away, recording its name and options.
+    const fakeStep = () => {
+        const steps: { name: string; options: Parameters<ProfitAndLossStep>[1] }[] = [];
+        const step: ProfitAndLossStep = async (name, options, fn) => {
+            steps.push({ name, options });
+            return fn();
+        };
+        return { step, steps };
+    };
+
+    test('signs in once, then reads each year in its own step', async () => {
+        const { step, steps } = fakeStep();
+        const tokens: string[] = [];
+        let calls = 0;
+
+        const summary = await syncProfitAndLossByYear(
+            step,
+            async () => 'token-1',
+            (token) => {
+                tokens.push(token);
+                return async () => {
+                    calls++;
+                    return report();
+                };
+            },
+            NOW
+        );
+
+        expect(steps.map((s) => s.name)).toEqual([
+            'authenticate',
+            'sync-2021',
+            'sync-2022',
+            'sync-2023',
+            'sync-2024',
+            'sync-2025',
+            'sync-2026',
+        ]);
+        expect(tokens).toEqual(['token-1']);
+        expect(calls).toBe(72);
+        expect(summary).toMatchObject({ stoppedAt: null });
+        expect(summary.synced).toHaveLength(72);
+        expect(await models.monthlyProfitAndLoss.findMany()).toHaveLength(72);
+    });
+
+    test('gives each year a timeout and backs off before retrying it', async () => {
+        const { step, steps } = fakeStep();
+        await syncProfitAndLossByYear(step, async () => 't', () => async () => report(), NOW);
+
+        const year = steps.find((s) => s.name === 'sync-2026')!.options;
+        expect(year.timeout).toBeGreaterThanOrEqual(60 * 1000);
+        expect(year.retries).toBeGreaterThan(0);
+        // Waits at least a minute before the first retry, longer after that.
+        expect(year.retryPolicy!(1)).toBeGreaterThanOrEqual(60 * 1000);
+        expect(year.retryPolicy!(2)).toBeGreaterThan(year.retryPolicy!(1));
+    });
+
+    test("stops at Zoho's daily limit without starting the later years", async () => {
+        const { step, steps } = fakeStep();
+        const limit = new ZohoApiError('/reports/profitandloss', 429, '{"code":45,"message":"call rate limit"}');
+
+        const summary = await syncProfitAndLossByYear(
+            step,
+            async () => 't',
+            () => async (_path, query = {}) => {
+                if (query.from_date === '2022-03-01') throw limit;
+                return report();
+            },
+            NOW
+        );
+
+        expect(summary.stoppedAt).toBe('2022-03');
+        expect(summary.synced).toHaveLength(14);
+        expect(steps.map((s) => s.name)).toEqual(['authenticate', 'sync-2021', 'sync-2022']);
+    });
+
+    test("fails the year on Zoho's per-minute block, for the step to retry", async () => {
+        const { step } = fakeStep();
+        const blocked = new ZohoApiError(
+            '/reports/profitandloss',
+            429,
+            '{"code":43,"message":"For security reasons you have been blocked for some time as you have exceeded the maximum number of requests per minute."}'
+        );
+
+        await expect(
+            syncProfitAndLossByYear(step, async () => 't', () => async () => {
+                throw blocked;
+            }, NOW)
+        ).rejects.toThrow(/code":43/);
     });
 });
