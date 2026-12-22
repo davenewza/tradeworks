@@ -46,5 +46,13 @@
     "filters": "[{\"id\":\"f_stocklevelbrand\",\"name\":\"Brand\",\"type\":\"text\",\"member\":\"brand.name\",\"defaultOperator\":\"equals\"},{\"id\":\"f_stocklevelsupplier\",\"name\":\"Supplier\",\"type\":\"text\",\"member\":\"supplier.name\",\"defaultOperator\":\"equals\"},{\"id\":\"f_stocklevelclass\",\"name\":\"ABC class\",\"type\":\"text\",\"member\":\"product.abc_class\",\"defaultOperator\":\"equals\"},{\"id\":\"f_stocklevelsku\",\"name\":\"SKU\",\"type\":\"text\",\"member\":\"product.sku\",\"defaultOperator\":\"equals\"}]",
     "createdAt": "2026-12-10T09:00:00.000000Z",
     "updatedAt": "2026-12-10T09:00:00.000000Z"
+  },
+  {
+    "id": "dashboard_3N2pJp4uPflMgN7dUjBq0Kt5Nd4",
+    "name": "Profit",
+    "items": "[{\"id\":\"item-1797926400000-profit0\",\"chartId\":\"chart_3N2pGm1rPflMgN4aRgYn7Hq2Ka1\",\"layout\":{\"i\":\"item-1797926400000-profit0\",\"x\":0,\"y\":0,\"w\":12,\"h\":8,\"minW\":4,\"minH\":3}},{\"id\":\"item-1797926400000-profit1\",\"chartId\":\"chart_3N2pHn2sPflMgN5bShZo8Ir3Lb2\",\"layout\":{\"i\":\"item-1797926400000-profit1\",\"x\":12,\"y\":0,\"w\":12,\"h\":8,\"minW\":4,\"minH\":3}},{\"id\":\"item-1797926400000-profit2\",\"chartId\":\"chart_3N2pIo3tPflMgN6cTiAp9Js4Mc3\",\"layout\":{\"i\":\"item-1797926400000-profit2\",\"x\":0,\"y\":8,\"w\":24,\"h\":9,\"minW\":4,\"minH\":3}}]",
+    "filters": "[{\"id\":\"f_profitmonth\",\"name\":\"Month\",\"type\":\"date\",\"member\":\"monthly_profit_and_loss.month\",\"defaultOperator\":\"inDateRange\"}]",
+    "createdAt": "2026-12-22T09:00:00.000000Z",
+    "updatedAt": "2026-12-22T09:00:00.000000Z"
   }
 ]
