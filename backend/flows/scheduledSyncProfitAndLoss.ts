@@ -1,16 +1,14 @@
 import { ScheduledSyncProfitAndLoss } from '@teamkeel/sdk';
 import {
-    PROFIT_AND_LOSS_MONTHS_NIGHTLY,
     profitAndLossSummaryRows,
     runProfitAndLossSync,
 } from '../lib/profitAndLossHelpers';
 
-// Nightly profit and loss refresh, unattended: this month and the two before
-// it, since late bills, freight allocations and journals keep moving recent
-// months after they close.
+// Nightly profit and loss refresh, unattended: every month of the books, so a
+// late bill, freight allocation or journal in any month shows up the next day.
 export default ScheduledSyncProfitAndLoss({}, async (ctx) => {
     const summary = await ctx.step('sync-profit-and-loss', async () => {
-        return await runProfitAndLossSync(ctx, PROFIT_AND_LOSS_MONTHS_NIGHTLY, new Date());
+        return await runProfitAndLossSync(ctx, new Date());
     });
 
     if (summary.stoppedAt) {

@@ -1,6 +1,7 @@
 import { models, resetDatabase } from '@teamkeel/testing';
 import { beforeEach, describe, expect, test } from 'vitest';
 import {
+    PROFIT_AND_LOSS_FIRST_MONTH,
     parseAmount,
     parseProfitAndLoss,
     reportMonths,
@@ -57,8 +58,8 @@ const report = (o: { income?: any; cogs?: any; gross?: any; opex?: any; operatin
 });
 
 describe('reportMonths', () => {
-    test('runs from count - 1 months back to the month in progress, oldest first', () => {
-        expect(reportMonths(utc('2026-12-22'), 3)).toEqual([
+    test('runs from the first month to the month in progress, oldest first', () => {
+        expect(reportMonths('2026-10', utc('2026-12-22'))).toEqual([
             { monthKey: '2026-10', fromDate: '2026-10-01', toDate: '2026-10-31' },
             { monthKey: '2026-11', fromDate: '2026-11-01', toDate: '2026-11-30' },
             { monthKey: '2026-12', fromDate: '2026-12-01', toDate: '2026-12-31' },
@@ -66,15 +67,29 @@ describe('reportMonths', () => {
     });
 
     test('crosses a year boundary and ends February on the right day', () => {
-        const months = reportMonths(utc('2028-03-01'), 4);
+        const months = reportMonths('2027-12', utc('2028-03-01'));
         expect(months.map((m) => m.monthKey)).toEqual(['2027-12', '2028-01', '2028-02', '2028-03']);
         expect(months[2].toDate).toBe('2028-02-29');
+    });
+
+    test('covers all of history from the start of the books', () => {
+        const months = reportMonths(PROFIT_AND_LOSS_FIRST_MONTH, utc('2026-12-22'));
+        expect(months).toHaveLength(72);
+        expect(months[0].monthKey).toBe('2021-01');
+        expect(months[71].monthKey).toBe('2026-12');
     });
 
     test('reads the month in UTC', () => {
         // 23:30 on 31 Oct UTC is already 1 Nov in Johannesburg; the month is
         // still October.
-        expect(reportMonths(new Date('2026-10-31T23:30:00.000Z'), 1)[0].monthKey).toBe('2026-10');
+        expect(reportMonths('2026-10', new Date('2026-10-31T23:30:00.000Z')).map((m) => m.monthKey)).toEqual([
+            '2026-10',
+        ]);
+    });
+
+    test('is empty when the first month is still to come, and rejects a malformed one', () => {
+        expect(reportMonths('2027-01', utc('2026-12-22'))).toEqual([]);
+        expect(() => reportMonths('2021-1', utc('2026-12-22'))).toThrow(/YYYY-MM/);
     });
 });
 
@@ -144,7 +159,7 @@ describe('parseProfitAndLoss', () => {
 describe('syncProfitAndLoss', () => {
     beforeEach(resetDatabase);
 
-    const months = reportMonths(utc('2026-12-22'), 3);
+    const months = reportMonths('2026-10', utc('2026-12-22'));
     const NOW = new Date('2026-12-22T06:00:00.000Z');
 
     // Answers each month's report from `byFromDate`, recording the queries.
