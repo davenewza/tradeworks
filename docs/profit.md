@@ -17,9 +17,12 @@ from the books. These are the accounts' own figures, on the org's basis
 estimates on price lists, which use weighted-average landed cost and target
 ad spend.
 
-Margins on the charts are declared measures (`grossMargin`, `netMargin`):
-total profit ÷ total revenue for whatever months fall in a bucket. They are
-never an average of monthly percentages.
+Margins on the charts are declared measures (`grossMarginPercent`,
+`netMarginPercent`): total profit × 100 ÷ total revenue for whatever months
+fall in a bucket. They are never an average of monthly percentages. They are
+in percent (45.9), not a ratio (0.459), because the Console prints point labels
+and tooltips in SI notation whatever the axis format, so a ratio reads as
+"459m".
 
 ## Syncing
 
