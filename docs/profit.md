@@ -37,6 +37,15 @@ has no multi-period form (`compare_with` is rejected), so it can't be done in
 fewer calls. If the daily limit is hit, the run keeps the months it has read
 and leaves the rest as they were.
 
+Zoho also caps the org at 100 calls a minute (shared with the Takealot
+integration) and blocks it for a while past that (429, code 43). So the sync:
+
+- reads one calendar year per flow step (at most 12 calls), so no step comes
+  near its timeout and a finished year is never read twice in a run;
+- leaves a second between calls (at most 60 a minute);
+- retries a year that fails, after 1, 2, 3 and then 4 minutes, which waits a
+  per-minute block out.
+
 The app's Zoho client needs the `ZohoBooks.reports.READ` scope.
 
 ## Charts

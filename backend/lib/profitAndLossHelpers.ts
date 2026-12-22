@@ -1,4 +1,4 @@
-import { models } from '@teamkeel/sdk';
+import { RetryBackoffLinear, models } from '@teamkeel/sdk';
 import { ZohoFeeCtx, getZohoAccessToken } from './zohoChannelFeeHelpers';
 import { ZohoApiError, ZohoGet } from './zohoInventoryApi';
 
@@ -17,8 +17,11 @@ export const ZOHO_REPORTS_SCOPE = 'ZohoBooks.reports.READ';
 // Zoho rejects a report range that starts before the org's books do.
 export const PROFIT_AND_LOSS_FIRST_MONTH = '2021-01';
 
-// Spacing between Zoho calls, to stay under the per-minute cap.
-const CALL_SPACING_MS = 350;
+// Spacing between report calls. Zoho caps an org at 100 calls a minute,
+// shared with the Takealot integration, and blocks it "for some time" past
+// that (429, code 43). A second apart keeps this sync to 60 a minute however
+// fast Zoho answers.
+const CALL_SPACING_MS = 1000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ─── Months ───────────────────────────────────────────────────────────────────
@@ -222,9 +225,67 @@ export async function syncProfitAndLoss(
     return { synced, stoppedAt: null };
 }
 
-export async function runProfitAndLossSync(ctx: ZohoFeeCtx, now: Date) {
-    const token = await getZohoAccessToken(ctx, ZOHO_REPORTS_SCOPE);
-    return syncProfitAndLoss(zohoBooksGet(ctx, token), reportMonths(PROFIT_AND_LOSS_FIRST_MONTH, now), now);
+// A flow's ctx.step, narrowed to what the sync needs, so it can be driven by a
+// fake in tests.
+export type ProfitAndLossStep = <R>(
+    name: string,
+    options: { timeout?: number; retries?: number; retryPolicy?: (retry: number) => number },
+    fn: () => Promise<R>
+) => Promise<R>;
+
+// The months of a run, split into one chunk per calendar year: at most 12
+// calls, about 20 seconds, so each fits a flow step with room to spare. A
+// single step for all of history overran the step timeout, and its retries
+// restarted from 2021 while the timed-out attempt was still calling Zoho,
+// which tripped the per-minute block.
+export function chunkByYear(months: ReportMonth[]): ReportMonth[][] {
+    const chunks = new Map<string, ReportMonth[]>();
+    for (const month of months) {
+        const year = month.monthKey.slice(0, 4);
+        chunks.set(year, [...(chunks.get(year) ?? []), month]);
+    }
+    return [...chunks.values()];
+}
+
+// One step to sign in, then one per year. A finished year is never read again
+// in the same run. A year that fails (the per-minute block included) is
+// retried after 1, 2, 3 and then 4 minutes, which waits the block out.
+// Zoho's daily limit stops the run cleanly, keeping the years already read.
+export async function runProfitAndLossSync(
+    step: ProfitAndLossStep,
+    ctx: ZohoFeeCtx,
+    now: Date
+): Promise<ProfitAndLossSyncSummary> {
+    return syncProfitAndLossByYear(
+        step,
+        () => getZohoAccessToken(ctx, ZOHO_REPORTS_SCOPE),
+        (token) => zohoBooksGet(ctx, token),
+        now
+    );
+}
+
+// runProfitAndLossSync with the Zoho sign-in and client passed in.
+export async function syncProfitAndLossByYear(
+    step: ProfitAndLossStep,
+    signIn: () => Promise<string>,
+    client: (token: string) => ZohoGet,
+    now: Date
+): Promise<ProfitAndLossSyncSummary> {
+    const token = await step('authenticate', { retries: 1 }, signIn);
+    const get = client(token);
+
+    const synced: ProfitAndLossMonthResult[] = [];
+    for (const months of chunkByYear(reportMonths(PROFIT_AND_LOSS_FIRST_MONTH, now))) {
+        const year = months[0].monthKey.slice(0, 4);
+        const result = await step(
+            `sync-${year}`,
+            { timeout: 3 * 60 * 1000, retries: 4, retryPolicy: RetryBackoffLinear(60) },
+            () => syncProfitAndLoss(get, months, now)
+        );
+        synced.push(...result.synced);
+        if (result.stoppedAt) return { synced, stoppedAt: result.stoppedAt };
+    }
+    return { synced, stoppedAt: null };
 }
 
 const rand = (n: number) =>
