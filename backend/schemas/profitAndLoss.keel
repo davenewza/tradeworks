@@ -1,0 +1,88 @@
+// The business's profit and loss, month by month, as Zoho Books reports it:
+// one row per calendar month, behind the Profit dashboard.
+//
+// A copy of Zoho Books' Profit and Loss report (GET /reports/profitandloss),
+// one call per month, with no local edits, so a sync is free to rewrite any
+// row. Zoho is the source of truth because net profit needs the operating
+// expenses (salaries, rent, software, advertising…), which only the books
+// hold. It is the accounts' figure, on the org's own basis (accrual unless the
+// org is set to cash), so it reconciles with Zoho, not with the per-product
+// estimates on ProductPrice.
+//
+// Books are adjusted after the fact (a supplier bill entered late, freight
+// allocated, a journal), so the nightly sync re-reads the last few months,
+// not just the current one. Older months only move if someone re-runs the
+// manual sync after correcting them in Zoho.
+//
+// Every amount is excl VAT, in rand, and signed as Zoho signs it: income and
+// expense sections positive, profits negative when they are losses.
+//
+// Margins over a span of months must be the declared measures below (total
+// profit ÷ total revenue), never an average of the per-row margins: a slow
+// month with a wild margin would otherwise swing a quarter's figure.
+model MonthlyProfitAndLoss {
+    fields {
+        // The first day of the month (UTC). The charts' x-axis.
+        month Date
+        // month as 'YYYY-MM'. The row's key, because @unique rejects Date
+        // fields.
+        monthKey Text @unique
+        // Zoho's sections, by their report headings.
+        // "Operating Income": sales and other trading income.
+        revenue Decimal
+        // "Cost of Goods Sold".
+        costOfGoodsSold Decimal @default(0.0)
+        // "Gross Profit": revenue less cost of goods sold.
+        grossProfit Decimal
+        // "Operating Expense".
+        operatingExpenses Decimal @default(0.0)
+        // "Operating Profit": gross profit less operating expenses.
+        operatingProfit Decimal @default(0.0)
+        // "Non Operating Income" and "Non Operating Expense": interest,
+        // exchange gains and losses and the like.
+        nonOperatingIncome Decimal @default(0.0)
+        nonOperatingExpenses Decimal @default(0.0)
+        // "Net Profit/Loss": what is left after everything.
+        netProfit Decimal
+        // This month's margins, as 0–1 ratios. Zero, not null, for a month
+        // with no revenue, so a chart shows the month rather than a gap.
+        grossProfitMargin Decimal? @computed(IF(monthlyProfitAndLoss.revenue > 0, monthlyProfitAndLoss.grossProfit / monthlyProfitAndLoss.revenue, monthlyProfitAndLoss.grossProfit * 0))
+        netProfitMargin Decimal? @computed(IF(monthlyProfitAndLoss.revenue > 0, monthlyProfitAndLoss.netProfit / monthlyProfitAndLoss.revenue, monthlyProfitAndLoss.netProfit * 0))
+        synchronisedAt Timestamp
+    }
+
+    // Margins for any group of months taken as a whole: total profit ÷ total
+    // revenue. The charts use these, so a quarter or year bucket is right.
+    measures {
+        grossMargin @computed(SUM(monthlyProfitAndLoss.grossProfit) / SUM(monthlyProfitAndLoss.revenue))
+        netMargin @computed(SUM(monthlyProfitAndLoss.netProfit) / SUM(monthlyProfitAndLoss.revenue))
+    }
+
+    actions {
+        get getMonthlyProfitAndLoss(id)
+        list listMonthlyProfitAndLoss() {
+            @orderBy(month: desc)
+        }
+    }
+
+    // Profit is the business's own figure, so it is for Administrators only:
+    // not Operator, which the warehouse team carries.
+    @permission(
+        roles: [Administrator],
+        actions: [get, list]
+    )
+}
+
+// Pull the last two years of monthly profit and loss from Zoho Books. For a
+// first import, or after correcting older months in Zoho. One Zoho call per
+// month.
+flow SyncProfitAndLoss {
+    @permission(roles: [Administrator])
+}
+
+// The nightly refresh: this month and the two before it, three Zoho calls.
+// 6am keeps it clear of the other nightly syncs (2am to 5am).
+flow ScheduledSyncProfitAndLoss {
+    @schedule("every day at 6am")
+    @permission(roles: [Administrator])
+}
