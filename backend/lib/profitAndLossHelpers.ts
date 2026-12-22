@@ -9,11 +9,13 @@ import { ZohoApiError, ZohoGet } from './zohoInventoryApi';
 // separately from the other scopes it uses.
 export const ZOHO_REPORTS_SCOPE = 'ZohoBooks.reports.READ';
 
-// How far back the manual sync reaches, and how much the nightly sync
-// re-reads. Each month is one Zoho call against the quota shared with the
-// Takealot integration.
-export const PROFIT_AND_LOSS_MONTHS_MANUAL = 24;
-export const PROFIT_AND_LOSS_MONTHS_NIGHTLY = 3;
+// The first month in our Zoho Books. Every sync reads every month from here
+// to the month in progress, so all of history stays in step with the books:
+// one Zoho call per month (72 at the end of 2026, 12 more each year) against
+// the quota shared with the Takealot integration. Zoho's report API has no
+// multi-period form (compare_with is rejected), so it can't be fewer.
+// Zoho rejects a report range that starts before the org's books do.
+export const PROFIT_AND_LOSS_FIRST_MONTH = '2021-01';
 
 // Spacing between Zoho calls, to stay under the per-minute cap.
 const CALL_SPACING_MS = 350;
@@ -31,11 +33,16 @@ export interface ReportMonth {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-// The month `today` falls in (UTC) and the count - 1 before it, oldest first.
-export function reportMonths(today: Date, count: number): ReportMonth[] {
+// Every month from `firstMonth` ('YYYY-MM') to the month `today` falls in
+// (UTC), oldest first.
+export function reportMonths(firstMonth: string, today: Date): ReportMonth[] {
+    const match = /^(\d{4})-(\d{2})$/.exec(firstMonth);
+    if (!match) throw new Error(`First month "${firstMonth}" is not YYYY-MM`);
+    const start = Number(match[1]) * 12 + Number(match[2]) - 1;
+    const end = today.getUTCFullYear() * 12 + today.getUTCMonth();
     const months: ReportMonth[] = [];
-    for (let back = count - 1; back >= 0; back--) {
-        const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - back, 1));
+    for (let index = start; index <= end; index++) {
+        const first = new Date(Date.UTC(Math.floor(index / 12), index % 12, 1));
         const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
         const y = first.getUTCFullYear();
         const m = pad(first.getUTCMonth() + 1);
@@ -215,9 +222,9 @@ export async function syncProfitAndLoss(
     return { synced, stoppedAt: null };
 }
 
-export async function runProfitAndLossSync(ctx: ZohoFeeCtx, monthCount: number, now: Date) {
+export async function runProfitAndLossSync(ctx: ZohoFeeCtx, now: Date) {
     const token = await getZohoAccessToken(ctx, ZOHO_REPORTS_SCOPE);
-    return syncProfitAndLoss(zohoBooksGet(ctx, token), reportMonths(now, monthCount), now);
+    return syncProfitAndLoss(zohoBooksGet(ctx, token), reportMonths(PROFIT_AND_LOSS_FIRST_MONTH, now), now);
 }
 
 const rand = (n: number) =>
