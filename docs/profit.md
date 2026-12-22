@@ -23,18 +23,28 @@ never an average of monthly percentages.
 
 ## Syncing
 
-- **Nightly** (`ScheduledSyncProfitAndLoss`, 6am): this month and the two
-  before it, because late bills, freight allocations and journals keep
-  moving recent months after they close. 3 Zoho calls.
-- **On demand** (Sales space → *Sync profit and loss*): the last 24 months.
-  Use it for the first import, or after correcting an older month in Zoho.
-  24 Zoho calls.
+Every sync reads **every month since the books began** (January 2021,
+`PROFIT_AND_LOSS_FIRST_MONTH` in `backend/lib/profitAndLossHelpers.ts`), so a
+late bill, freight allocation or journal in any month shows up the next day.
 
-Both use the Zoho quota shared with the Takealot integration. If the daily
-limit is hit, the run keeps the months it has read and leaves the rest as they
-were.
+- **Nightly** (`ScheduledSyncProfitAndLoss`, 6am).
+- **On demand** (Sales space → *Sync profit and loss*), for the first import
+  or to see a correction made in Zoho today.
+
+The cost is one Zoho call per month: 72 at the end of 2026, growing by 12 a
+year, from the quota shared with the Takealot integration. Zoho's report API
+has no multi-period form (`compare_with` is rejected), so it can't be done in
+fewer calls. If the daily limit is hit, the run keeps the months it has read
+and leaves the rest as they were.
 
 The app's Zoho client needs the `ZohoBooks.reports.READ` scope.
+
+## Charts
+
+Leave the x-axis `format` empty on time-series charts. The Console labels
+months itself, and Vega reads any x-axis format as a number format, so a date
+format such as `%b %Y` is invalid and the chart draws nothing.
+`backend/lib/chartConfig.test.ts` checks this for every chart.
 
 ## Access
 

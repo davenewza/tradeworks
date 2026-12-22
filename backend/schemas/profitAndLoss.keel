@@ -10,9 +10,9 @@
 // estimates on ProductPrice.
 //
 // Books are adjusted after the fact (a supplier bill entered late, freight
-// allocated, a journal), so the nightly sync re-reads the last few months,
-// not just the current one. Older months only move if someone re-runs the
-// manual sync after correcting them in Zoho.
+// allocated, a journal), so every sync re-reads every month since the books
+// began (PROFIT_AND_LOSS_FIRST_MONTH in lib/profitAndLossHelpers): one Zoho
+// call per month.
 //
 // Every amount is excl VAT, in rand, and signed as Zoho signs it: income and
 // expense sections positive, profits negative when they are losses.
@@ -73,15 +73,14 @@ model MonthlyProfitAndLoss {
     )
 }
 
-// Pull the last two years of monthly profit and loss from Zoho Books. For a
-// first import, or after correcting older months in Zoho. One Zoho call per
-// month.
+// Pull every month of profit and loss from Zoho Books now, rather than
+// waiting for the nightly run. One Zoho call per month.
 flow SyncProfitAndLoss {
     @permission(roles: [Administrator])
 }
 
-// The nightly refresh: this month and the two before it, three Zoho calls.
-// 6am keeps it clear of the other nightly syncs (2am to 5am).
+// The nightly refresh of every month. 6am keeps it clear of the other
+// nightly syncs (2am to 5am).
 flow ScheduledSyncProfitAndLoss {
     @schedule("every day at 6am")
     @permission(roles: [Administrator])

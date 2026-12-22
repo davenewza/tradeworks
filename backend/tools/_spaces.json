@@ -399,7 +399,7 @@
         "link": {
           "tool_id": "sync-profit-and-loss",
           "title": "Sync profit and loss",
-          "description": "Pull the last 24 months of Zoho Books' Profit and Loss report for the Profit dashboard; the last 3 months also refresh nightly",
+          "description": "Pull every month of Zoho Books' Profit and Loss report for the Profit dashboard now; it also runs nightly",
           "display_order": 1
         },
         "hidden": false
