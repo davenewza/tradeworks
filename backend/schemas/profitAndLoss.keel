@@ -53,9 +53,12 @@ model MonthlyProfitAndLoss {
 
     // Margins for any group of months taken as a whole: total profit ÷ total
     // revenue. The charts use these, so a quarter or year bucket is right.
+    // In percent (45.9, not 0.459): the Console prints a chart's point labels
+    // and tooltips in SI notation whatever the axis format, so a ratio would
+    // read as "459m".
     measures {
-        grossMargin @computed(SUM(monthlyProfitAndLoss.grossProfit) / SUM(monthlyProfitAndLoss.revenue))
-        netMargin @computed(SUM(monthlyProfitAndLoss.netProfit) / SUM(monthlyProfitAndLoss.revenue))
+        grossMarginPercent @computed(SUM(monthlyProfitAndLoss.grossProfit) * 100 / SUM(monthlyProfitAndLoss.revenue))
+        netMarginPercent @computed(SUM(monthlyProfitAndLoss.netProfit) * 100 / SUM(monthlyProfitAndLoss.revenue))
     }
 
     actions {
